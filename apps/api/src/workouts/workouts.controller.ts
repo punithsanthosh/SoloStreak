@@ -1,0 +1,41 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { WorkoutsService } from './workouts.service';
+import { CreateWorkoutDto } from './dto/create-workout.dto';
+import { UpdateWorkoutDto } from './dto/update-workout.dto';
+
+@Controller('workouts')
+export class WorkoutsController {
+  constructor(private readonly workoutsService: WorkoutsService) { }
+
+  @Post('generate')
+  @UseGuards(AuthGuard('jwt'))
+  generatePlan(@Request() req) {
+    return this.workoutsService.generatePlan(req.user.userId);
+  }
+
+  @Post()
+  create(@Body() createWorkoutDto: CreateWorkoutDto) {
+    return this.workoutsService.create(createWorkoutDto);
+  }
+
+  @Get()
+  findAll() {
+    return this.workoutsService.findAll();
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.workoutsService.findOne(+id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateWorkoutDto: UpdateWorkoutDto) {
+    return this.workoutsService.update(+id, updateWorkoutDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.workoutsService.remove(+id);
+  }
+}
